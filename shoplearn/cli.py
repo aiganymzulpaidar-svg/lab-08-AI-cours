@@ -8,7 +8,7 @@ from pathlib import Path
 
 from shoplearn import checkpoint
 from shoplearn.errors import ShoplearnError
-from shoplearn.evaluation import evaluate
+from shoplearn.evaluation import compare, evaluate
 from shoplearn.training import Learner, Settings
 
 OPTIONAL_SETTINGS = ("alpha", "half_life", "epsilon")
@@ -58,6 +58,12 @@ def _build_parser() -> argparse.ArgumentParser:
     report.add_argument("file", type=Path, help="checkpoint to evaluate")
     report.set_defaults(run=_evaluate)
 
+    routes = commands.add_parser("compare", help="run the three routes", allow_abbrev=False)
+    routes.add_argument("--fee", type=_integer_from(0), required=True)
+    routes.add_argument("--days", type=_integer_from(1), required=True, help="for Q-learning")
+    routes.add_argument("--n-seeds", type=_integer_from(2), required=True)
+    routes.set_defaults(run=_compare)
+
     return parser
 
 
@@ -92,6 +98,10 @@ def _print_json(document: dict) -> None:
 
 def _evaluate(args: argparse.Namespace) -> None:
     _print_json(evaluate(checkpoint.load(args.file)))
+
+
+def _compare(args: argparse.Namespace) -> None:
+    _print_json(compare(args.fee, args.days, args.n_seeds))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

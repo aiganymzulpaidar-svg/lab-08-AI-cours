@@ -1,13 +1,19 @@
-"""How good a saved policy is."""
+"""How good a saved policy is, and how the three routes of Lab 07 compare."""
 
 import hashlib
 from typing import Any
 
 import numpy as np
 
-from lab08_core import greedy_policy, run_value_iteration, score_policy
+from lab08_core import (
+    ShopParams,
+    compare_strategies,
+    greedy_policy,
+    run_value_iteration,
+    score_policy,
+)
 from shoplearn import GAMMA
-from shoplearn.learners import bellman_backup
+from shoplearn.learners import bellman_backup, epsilon_greedy, q_update
 from shoplearn.training import Learner
 
 
@@ -31,4 +37,26 @@ def evaluate(learner: Learner) -> dict[str, Any]:
         "regret": optimum - score,
         "policy": [int(order) for order in policy.probs.argmax(axis=1)],
         "q_sha256": q_digest(learner.q),
+    }
+
+
+def compare(fee: int, days: int, n_seeds: int) -> dict[str, Any]:
+    """The report of the ``compare`` command; Q-learning gets ``days`` days per seed."""
+    comparison = compare_strategies(
+        ShopParams(order_fixed_cost=fee),
+        GAMMA,
+        backup=bellman_backup,
+        choose_action=epsilon_greedy,
+        update=q_update,
+        q_steps=days,
+        seeds=tuple(range(n_seeds)),
+    )
+    # Run times are left out: the same command must print the same output.
+    keys = ("route", "runs", "regret_mean", "score_sd")
+    return {
+        "fee": fee,
+        "days": days,
+        "n_seeds": n_seeds,
+        "optimum": comparison.optimum,
+        "routes": [{key: row[key] for key in keys} for row in comparison.rows()],
     }

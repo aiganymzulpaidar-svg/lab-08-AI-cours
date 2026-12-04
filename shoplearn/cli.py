@@ -1,12 +1,14 @@
 """The command line: argument checking, the commands and the error messages."""
 
 import argparse
+import json
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from shoplearn import checkpoint
 from shoplearn.errors import ShoplearnError
+from shoplearn.evaluation import evaluate
 from shoplearn.training import Learner, Settings
 
 OPTIONAL_SETTINGS = ("alpha", "half_life", "epsilon")
@@ -52,6 +54,10 @@ def _build_parser() -> argparse.ArgumentParser:
     train.add_argument("--epsilon", type=PROBABILITY, help="exploration (default 0.2)")
     train.set_defaults(run=_train)
 
+    report = commands.add_parser("evaluate", help="score the saved policy", allow_abbrev=False)
+    report.add_argument("file", type=Path, help="checkpoint to evaluate")
+    report.set_defaults(run=_evaluate)
+
     return parser
 
 
@@ -78,6 +84,14 @@ def _train(args: argparse.Namespace) -> None:
     learner.train(args.days)
     checkpoint.save(learner, args.out)
     print(f"trained {args.days} days ({learner.days_trained} in total), saved {args.out}")
+
+
+def _print_json(document: dict) -> None:
+    print(json.dumps(document, allow_nan=False))
+
+
+def _evaluate(args: argparse.Namespace) -> None:
+    _print_json(evaluate(checkpoint.load(args.file)))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

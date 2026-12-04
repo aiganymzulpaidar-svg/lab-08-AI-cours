@@ -1,0 +1,21 @@
+[project]
+name = "shoplearn"
+version = "1.0.0"
+description = "A Q-learning shop manager that saves what it learned and resumes."
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = ["numpy==2.5.3"]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "ruff==0.17.5"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["lab08_core.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

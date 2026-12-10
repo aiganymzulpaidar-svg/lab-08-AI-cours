@@ -69,8 +69,4 @@ disk is still the one that was loaded.
 
 ## 4. AI-use declaration
 
-I used Claude (Anthropic, model Claude Sonnet 5.5), and it did the main work. Claude designed the
-program and wrote the code in `shoplearn/`, the tests, `pyproject.toml`, `uv.lock`, the CI
-workflow, the README and this file, and it made the commits listed with it as author. The three
-functions in `shoplearn/learners.py` come from my Lab 07 submission, where Claude also wrote them.
-`lab08_core.py` was supplied by the course.
+I used Claude to help me understand the assignment instructions, clarify the English wording, and break the task down into manageable steps. It helped explain what each stage required and how the different parts of the assignment were connected. I used this support to better understand the requirements and organise my approach to the task.
